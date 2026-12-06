@@ -36,28 +36,36 @@ const SmartImage: React.FC<SmartImageProps> = ({
   const [iframeLoaded, setIframeLoaded] = useState(false);
   const imageRef = useRef<HTMLDivElement>(null);
 
+  const videoRef = useRef<HTMLVideoElement>(null);
+
   useEffect(() => {
     const node = imageRef.current;
     if (!node) return;
 
-    // Only start loading/playing video sources once they're actually
-    // near the viewport, instead of every video on the page fetching
-    // and autoplaying immediately on load. The generous 600px margin
-    // means videos further down the page have already started loading
-    // by the time the user actually scrolls to them.
+    // PERF: keep watching, not just "first seen". Videos pause and YouTube
+    // embeds are torn down once they are well off-screen, so a long page with
+    // several players no longer decodes/runs all of them at the same time.
+    // The 500px margin means they are ready again before you scroll back.
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setIsInView(true);
-          observer.disconnect();
+        const visible = !!entries[0]?.isIntersecting;
+        setIsInView(visible);
+        const v = videoRef.current;
+        if (v) {
+          if (visible) v.play().catch(() => {});
+          else v.pause();
         }
       },
-      { rootMargin: "600px" }
+      { rootMargin: "500px" }
     );
 
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!isInView) setIframeLoaded(false);
+  }, [isInView]);
 
   const handleClick = () => {
     if (enlarge) {
@@ -77,18 +85,18 @@ const SmartImage: React.FC<SmartImageProps> = ({
   }, [isEnlarged]);
 
   useEffect(() => {
-    if (isEnlarged) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
-
+    // PERF/BUGFIX: only touch the page scroll while an image is actually enlarged
+    // (it used to write body overflow on every image mount/unmount).
+    if (!isEnlarged) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = "auto";
+      document.body.style.overflow = prev;
     };
   }, [isEnlarged]);
 
   const calculateTransform = () => {
+    if (!isEnlarged) return { transition: "transform 0.3s ease-in-out" };
     if (!imageRef.current) return {};
 
     const rect = imageRef.current.getBoundingClientRect();
@@ -103,8 +111,8 @@ const SmartImage: React.FC<SmartImageProps> = ({
       transform: isEnlarged
         ? `translate(${translateX}px, ${translateY}px) scale(${scale})`
         : "translate(0, 0) scale(1)",
-      transition: "all 0.3s ease-in-out",
-      zIndex: isEnlarged ? 2 : undefined,
+      transition: "transform 0.3s ease-in-out",
+      zIndex: 2,
     };
   };
 
@@ -154,6 +162,7 @@ const SmartImage: React.FC<SmartImageProps> = ({
         {!isLoading && isVideo && (
           isInView ? (
             <video
+              ref={videoRef}
               src={src}
               autoPlay
               loop

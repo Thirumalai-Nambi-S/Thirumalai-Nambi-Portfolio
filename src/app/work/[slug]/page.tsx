@@ -124,6 +124,18 @@ export default function Project({ params }: WorkParams) {
           src={post.metadata.images[0]}
         />
       )}
+      {post.metadata.note && (
+        <Flex gap="12" vertical="center" wrap horizontal="center">
+          {post.metadata.link && (
+            <Button href={post.metadata.link} target="_blank" size="s" variant="secondary" suffixIcon="arrowUpRightFromSquare">
+              {post.metadata.link.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+            </Button>
+          )}
+          <Text variant="body-default-s" onBackground="neutral-weak" style={{ fontStyle: "italic" }}>
+            ✓ {post.metadata.note}
+          </Text>
+        </Flex>
+      )}
       <Panel accent="cyan" title={post.metadata.title} icon="📄">
       <Column style={{ margin: "auto" }} as="article" maxWidth="xs">
         <Flex gap="12" marginBottom="24" vertical="center">

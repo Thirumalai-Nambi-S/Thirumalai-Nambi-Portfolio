@@ -4,6 +4,16 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { toneForPath, TONES } from "@/app/resources/tones";
 import { useThemeCustomizer } from "@/contexts/ThemeCustomizerContext";
+import { useViewMode } from "@/contexts/ViewModeContext";
+
+const SECTION_PATH: Record<string, string> = {
+  home: "/",
+  about: "/about",
+  project: "/project",
+  work: "/work",
+  gallery: "/gallery",
+  contact: "/contact",
+};
 
 /**
  * Applies the current colour tone to <html> (data-tone, plus the once-ui
@@ -13,15 +23,18 @@ import { useThemeCustomizer } from "@/contexts/ThemeCustomizerContext";
 export function PageTone() {
   const pathname = usePathname();
   const { settings } = useThemeCustomizer();
+  const { mode, activeSection } = useViewMode();
+  // In full-scroll mode the colour follows the section that is on screen.
+  const effectivePath = mode === "scroll" && pathname === "/" ? SECTION_PATH[activeSection] : pathname;
 
   useEffect(() => {
     const root = document.documentElement;
     const locked = settings.tone !== "auto" ? (TONES.tones as Record<string, any>)[settings.tone] : null;
-    const tone = locked ?? toneForPath(pathname);
+    const tone = locked ?? toneForPath(effectivePath);
     root.setAttribute("data-tone", tone.tone);
     root.setAttribute("data-brand", tone.brand);
     root.setAttribute("data-accent", tone.accent);
-  }, [pathname, settings.tone]);
+  }, [effectivePath, settings.tone]);
 
   return null;
 }

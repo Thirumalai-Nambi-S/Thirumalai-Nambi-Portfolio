@@ -39,10 +39,21 @@ export const Mailchimp = ({ newsletter }: { newsletter: NewsletterProps }) => {
           io.disconnect();
         }
       },
-      { threshold: 0.25 },
+      { threshold: 0.05 },
     );
     io.observe(el);
-    return () => io.disconnect();
+    // safety net: never leave the card blank if the observer is late
+    const onScroll = () => {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.95) {
+        setInView(true);
+        window.removeEventListener("scroll", onScroll);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   /* magnetic button */

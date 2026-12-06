@@ -24,6 +24,19 @@
   animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: var(--d, 0ms);
 }
+/* hold the hero's entrance until the intro animation has finished */
+:global(html[data-intro="playing"]) .rise {
+  animation-play-state: paused;
+}
+.viewSwitch {
+  margin-top: 22px;
+}
+@media (max-width: 860px) {
+  .viewSwitch {
+    display: flex;
+    justify-content: center;
+  }
+}
 
 .hero {
   width: 100%;
@@ -105,7 +118,8 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  animation: gradientShift 8s ease-in-out infinite alternate;
+  /* PERF: shimmer a couple of times, then rest (an endless background-position animation repaints the text every frame) */
+  animation: gradientShift 8s ease-in-out 2 alternate;
 }
 @keyframes gradientShift {
   from {
@@ -252,7 +266,7 @@
   inset: -12%;
   border-radius: 50%;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--tone-a) 50%, transparent), color-mix(in srgb, var(--tone-b) 16%, transparent) 58%, transparent 75%);
-  filter: blur(30px);
+  /* PERF: no blur() on this pulsing layer — the radial gradient is already soft */
   animation: glowPulse 5s ease-in-out infinite;
 }
 @keyframes glowPulse {

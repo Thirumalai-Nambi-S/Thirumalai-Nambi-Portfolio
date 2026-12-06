@@ -66,6 +66,27 @@ export function WorkExperience() {
                 </Text>
               )}
               {item.description && <Text variant="body-default-m">{item.description}</Text>}
+              {item.image && (
+                <a
+                  href={item.link || undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.clientShot}
+                  aria-label={`Open ${item.client || item.title}`}
+                >
+                  <SmartImage src={item.image} alt={`${item.title} — website screenshot`} aspectRatio="16 / 9" sizes="(max-width: 900px) 100vw, 900px" />
+                </a>
+              )}
+              {(item.link || item.note) && (
+                <div className={styles.clientMeta}>
+                  {item.link && (
+                    <a href={item.link} target="_blank" rel="noopener noreferrer" className={styles.siteChip}>
+                      {item.link.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗
+                    </a>
+                  )}
+                  {item.note && <span className={styles.ackNote}>✓ {item.note}</span>}
+                </div>
+              )}
             </Column>
             </ScrollReveal>
           ))}

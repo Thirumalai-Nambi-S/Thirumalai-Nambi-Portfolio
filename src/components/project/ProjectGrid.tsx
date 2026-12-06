@@ -39,6 +39,7 @@ export interface GridProject {
     linkedin?: string;
     stack?: string[];
     highlights?: string[];
+    note?: string;
   };
 }
 
@@ -155,6 +156,7 @@ export function ProjectGrid({ projects }: ProjectGridProps) {
                     {active.metadata.summary}
                   </Text>
                 )}
+                <ClientNote link={active.metadata.link} note={active.metadata.note} />
                 {active.metadata.stack && active.metadata.stack.length > 0 && (
                   <div className={styles.tags}>
                     {active.metadata.stack.map((tech) => (
@@ -201,6 +203,21 @@ export function ProjectGrid({ projects }: ProjectGridProps) {
           document.body
         )}
     </>
+  );
+}
+
+function ClientNote({ link, note }: { link?: string; note?: string }) {
+  if (!note) return null;
+  const host = link ? link.replace(/^https?:\/\//, "").replace(/\/$/, "") : "";
+  return (
+    <div className={styles.clientNote} onClick={(e) => e.stopPropagation()}>
+      {link && (
+        <a href={link} target="_blank" rel="noopener noreferrer" className={styles.siteChip}>
+          {host} ↗
+        </a>
+      )}
+      <span>✓ {note}</span>
+    </div>
   );
 }
 
@@ -276,6 +293,7 @@ function ProjectRow({ post, reversed, priority, accent, onExpand }: ProjectRowPr
             {post.metadata.summary}
           </Text>
         )}
+        <ClientNote link={post.metadata.link} note={post.metadata.note} />
         {post.metadata.stack && post.metadata.stack.length > 0 && (
           <div className={styles.tags}>
             {post.metadata.stack.slice(0, 5).map((tech) => (

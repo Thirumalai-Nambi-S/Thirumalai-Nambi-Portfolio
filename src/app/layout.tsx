@@ -15,7 +15,10 @@ import LuminousBackground from "@/components/LuminousBackground";
 import { ThemeCustomizerProvider } from "@/contexts/ThemeCustomizerContext";
 import { ThemeCustomizerButton } from "@/components/theme-customizer/ThemeCustomizerButton";
 import { ThemeCustomizerPanel } from "@/components/theme-customizer/ThemeCustomizerPanel";
-import { LoadingScreen } from "@/components/loading/LoadingScreen";
+import { AnimationGovernor } from "@/components/AnimationGovernor";
+import { PerformanceGuard } from "@/components/PerformanceGuard";
+import { IntroSequence } from "@/components/intro/IntroSequence";
+import { ViewModeProvider } from "@/contexts/ViewModeContext";
 import { baseURL, style } from "@/app/resources";
 
 import { Source_Serif_4 } from "next/font/google";
@@ -138,8 +141,11 @@ export default async function RootLayout({
       <link rel="dns-prefetch" href="https://i.ytimg.com" />
       <ToastProvider>
         <ThemeCustomizerProvider>
+        <ViewModeProvider>
         <PageTone />
         <PointerGlow />
+        <AnimationGovernor />
+        <PerformanceGuard />
         <GamesLauncher />
         <Column
           as="body"
@@ -159,11 +165,11 @@ export default async function RootLayout({
       <script
             suppressHydrationWarning
             dangerouslySetInnerHTML={{
-              __html: `(function(){try{var T=${JSON.stringify(TONES)};var p=location.pathname.replace(/\\/$/,'')||'/';var k='cyan';for(var r in T.routes){if(r==='/'?p==='/':(p===r||p.indexOf(r+'/')===0)){k=T.routes[r];break;}}var t=T.tones[k];var h=document.documentElement;var s=null;try{s=JSON.parse(localStorage.getItem('portfolio-theme-settings-v3')||'null');}catch(e){}if(s&&s.tone&&s.tone!=='auto'&&T.tones[s.tone]){t=T.tones[s.tone];}h.setAttribute('data-tone',t.tone);h.setAttribute('data-brand',t.brand);h.setAttribute('data-accent',t.accent);if(s&&s.spotlight){h.setAttribute('data-spot',s.spotlight);}}catch(e){}})();`,
+              __html: `(function(){try{var T=${JSON.stringify(TONES)};var p=location.pathname.replace(/\\/$/,'')||'/';var k='cyan';for(var r in T.routes){if(r==='/'?p==='/':(p===r||p.indexOf(r+'/')===0)){k=T.routes[r];break;}}var t=T.tones[k];var h=document.documentElement;var s=null;try{s=JSON.parse(localStorage.getItem('portfolio-theme-settings-v3')||'null');}catch(e){}if(s&&s.tone&&s.tone!=='auto'&&T.tones[s.tone]){t=T.tones[s.tone];}h.setAttribute('data-intro','playing');h.setAttribute('data-tone',t.tone);h.setAttribute('data-brand',t.brand);h.setAttribute('data-accent',t.accent);if(s&&s.spotlight){h.setAttribute('data-spot',s.spotlight);}}catch(e){}})();`,
             }}
           />
 
-          <LoadingScreen />
+          <IntroSequence />
           <ScrollProgress />
           <LuminousBackground />
           <CursorSpotlight />
@@ -210,6 +216,7 @@ export default async function RootLayout({
           {/* Footer */}
           <Footer />
         </Column>
+        </ViewModeProvider>
         </ThemeCustomizerProvider>
       </ToastProvider>
     </Flex>

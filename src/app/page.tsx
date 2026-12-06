@@ -9,6 +9,13 @@ import { HeroName } from "@/components/home/HeroName";
 import { baseURL } from "@/app/resources";
 import { home, person, newsletter } from "@/app/resources/content";
 import { Mailchimp } from "@/components";
+import { ViewModeToggle } from "@/components/scroll/ViewModeToggle";
+import { ScrollSections } from "@/components/scroll/ScrollSections";
+import AboutPage from "@/app/about/page";
+import ProjectPage from "@/app/project/page";
+import WorkPage from "@/app/work/page";
+import GalleryPage from "@/app/gallery/page";
+import ContactPage from "@/app/contact/page";
 import styles from "./home.module.scss";
 
 export async function generateMetadata() {
@@ -67,7 +74,7 @@ export default function Home() {
       />
 
       {/* ───────── HERO ───────── */}
-      <section className={styles.hero} aria-labelledby="hero-name">
+      <section id="section-home" className={styles.hero} aria-labelledby="hero-name">
         <div className={styles.heroGrid}>
           <div className={styles.copy}>
             <p className={`${styles.hello} ${styles.rise}`} style={{ "--d": "0ms" } as React.CSSProperties}>
@@ -102,6 +109,10 @@ export default function Home() {
 
             <div className={styles.rise} style={{ "--d": "450ms" } as React.CSSProperties}>
               <HeroTyping />
+            </div>
+
+            <div className={`${styles.viewSwitch} ${styles.rise}`} style={{ "--d": "540ms" } as React.CSSProperties}>
+              <ViewModeToggle />
             </div>
           </div>
 
@@ -145,6 +156,17 @@ export default function Home() {
           </li>
         </ul>
       </section>
+
+      {/* Full-scroll mode: every tab's page, stacked, each with its own entrance. */}
+      <ScrollSections
+        sections={[
+          { id: "about", label: "About", node: <AboutPage /> },
+          { id: "project", label: "Projects", node: <ProjectPage /> },
+          { id: "work", label: "Work", node: <WorkPage /> },
+          { id: "gallery", label: "Gallery", node: <GalleryPage /> },
+          { id: "contact", label: "Contact", node: <ContactPage /> },
+        ]}
+      />
 
       {newsletter.display && (
         <div className={styles.newsletterWrap}>

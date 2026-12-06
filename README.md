@@ -77,3 +77,24 @@ src/app/blog/posts or src/app/work/projects
 
 ## **License**
 This project is licensed under the MIT License.
+
+---
+
+## Recent additions
+
+- **Intro animation** — `src/components/intro/IntroSequence.tsx` (orb → bouncing dot → PORTFOLIO decode → particle portrait → glitch exit). Click, tap, Esc/Enter or "Skip intro" to skip. Change the portrait via `PORTRAIT`, timings via the constants at the top of the file.
+- **Full-scroll view** — "Browse as: Tabs | Full scroll" switch on the home page (`src/components/scroll/`). Tabs stays the default; the choice lasts for the browser session. Each section has its own entrance (`VARIANTS` in `ScrollSections.tsx`, keyframes in `scroll.module.scss`).
+- **Tab view entrances** — every tab page (About, Projects, Work, Gallery, Contact) now plays the same per-page entrance as the full-scroll view (`src/components/scroll/PageEntrance.tsx`, wired in `src/app/template.tsx`).
+- **RavSan client project** — `content.js` (`work.freelance`) and `src/app/work/projects/ravsan-fashion-ecommerce-storefront.mdx`, with screenshot in `public/images/projects/`.
+
+## Performance notes
+
+What was slowing the site, and what changed:
+
+- **Cursor glow** (`CursorSpotlight`): it was a 1600px layer with `blur()` + `mix-blend-mode: screen` that re-composited every frosted panel on each mouse move, and its animation loop never stopped. Now it has no blur/blend and the loop sleeps when the glow has caught up with the cursor.
+- **Frosted-glass blur** (`backdrop-filter`): Projects had 84 live blurs (46 were tiny buttons), Gallery 26 (behind opaque photos). Now only large panels keep it (Projects 13, Gallery 5), at a lighter radius.
+- **Looping animations** (`AnimationGovernor`): ~40 endless animations kept running off-screen. They now pause when scrolled out of view.
+- **Videos / YouTube embeds** (`SmartImage`): they used to keep playing forever after first being seen. They now pause/unmount when far off-screen. Also removed a per-render layout read and a stray `body.style.overflow` write.
+- **Heavy transitions**: removed full-page/section `filter: blur`, an animated `letter-spacing`, and the always-on blur on the portrait glow; the name shimmer now plays twice then rests.
+- **Images**: gallery thumbnails go through the Next image optimiser; static media gets cache headers.
+- **Lite mode** (`PerformanceGuard`): if the device can't hold ~30fps after the intro, the site switches itself to Lite (no glass blur, no cursor glow, loops frozen). Force it from the theme panel → Glass → Performance (Auto / Lite / Full), or set `localStorage["portfolio-perf"]` to `"lite"` / `"full"`.

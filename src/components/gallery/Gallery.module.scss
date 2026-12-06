@@ -273,6 +273,6 @@
 
 /* Liquid Glass */
 .imageContainer {
-  @include g.glass(20px);
+  @include g.glass-soft(20px);
   padding: 10px;
 }

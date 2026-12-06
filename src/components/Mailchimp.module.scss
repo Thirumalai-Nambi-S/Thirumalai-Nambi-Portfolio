@@ -263,7 +263,6 @@
   inset: 14%;
   border-radius: 50%;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--tone-a) 42%, transparent), transparent);
-  filter: blur(16px);
   animation: haloPulse 4.5s ease-in-out infinite;
 }
 @keyframes haloPulse {

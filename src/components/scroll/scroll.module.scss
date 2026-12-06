@@ -1,0 +1,304 @@
+/* ───────── Home-page view switch ───────── */
+.toggleWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.toggleLabel {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.toggle {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--neutral-alpha-medium);
+  background: var(--neutral-alpha-weak);
+  backdrop-filter: blur(10px);
+
+  button {
+    all: unset;
+    cursor: pointer;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--neutral-on-background-weak);
+    transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+
+    &:hover {
+      color: var(--neutral-on-background-strong);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--brand-solid-strong);
+    }
+  }
+  .toggleOn {
+    background: var(--brand-solid-strong);
+    color: var(--brand-on-solid-strong, #fff);
+    box-shadow: 0 0 22px -4px var(--brand-solid-strong);
+  }
+}
+
+/* ───────── Full-scroll sections ───────── */
+.sections {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(56px, 9vw, 120px);
+  perspective: 1600px;
+  padding-bottom: 40px;
+}
+
+.section {
+  width: 100%;
+  position: relative;
+  scroll-margin-top: 84px;
+  transform-origin: 50% 40%;
+}
+.sectionBody {
+  width: 100%;
+  position: relative;
+}
+
+/* hidden until the section's window has arrived */
+.section[data-shown="false"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.section[data-shown="true"] {
+  will-change: transform, opacity;
+  animation-duration: 1.15s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: backwards;
+}
+
+/* 1 · window slides in from the LEFT edge of the screen */
+.section[data-variant="slideLeft"][data-shown="true"] {
+  animation-name: winLeft;
+}
+@keyframes winLeft {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) translateX(-90vw) rotateY(32deg) scale(0.86);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 2 · window slides in from the RIGHT edge */
+.section[data-variant="slideRight"][data-shown="true"] {
+  animation-name: winRight;
+}
+@keyframes winRight {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) translateX(90vw) rotateY(-32deg) scale(0.86);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 3 · zooms in from far away */
+.section[data-variant="zoom"][data-shown="true"] {
+  animation-name: zoomIn;
+  animation-duration: 1.3s;
+}
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) scale(0.35) translateZ(-400px);
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 4 · glitches in, then fades clean */
+.section[data-variant="glitch"][data-shown="true"] {
+  animation-name: glitchIn;
+  animation-duration: 1.2s;
+  animation-timing-function: steps(1, end);
+}
+@keyframes glitchIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-3%) skewX(8deg);
+    clip-path: inset(40% 0 45% 0);
+  }
+  12% {
+    opacity: 1;
+    transform: translateX(4%) skewX(-10deg);
+    clip-path: inset(8% 0 70% 0);
+  }
+  24% {
+    transform: translateX(-5%) skewX(6deg);
+    clip-path: inset(62% 0 8% 0);
+  }
+  36% {
+    transform: translateX(2%);
+    clip-path: inset(0 0 0 0);
+    opacity: 0.35;
+  }
+  48% {
+    transform: translateX(-2%) skewX(-4deg);
+    clip-path: inset(20% 0 30% 0);
+    opacity: 1;
+  }
+  62% {
+    transform: none;
+    clip-path: inset(0 0 0 0);
+    opacity: 0.6;
+  }
+  76% {
+    opacity: 1;
+    transform: translateX(1%);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* 5 · rises up from beneath the page */
+.section[data-variant="rise"][data-shown="true"] {
+  animation-name: riseUp;
+}
+@keyframes riseUp {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) translateY(70vh) rotateX(-28deg) scale(0.9);
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Every content block inside a section flies in from outside the window */
+.section [data-fly] {
+  transition: translate 1.1s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--fly-i, 0) * 90ms + 180ms);
+}
+.section[data-shown="false"] [data-fly="l"] {
+  translate: -115vw 0;
+}
+.section[data-shown="false"] [data-fly="r"] {
+  translate: 115vw 0;
+}
+
+/* ───────── Section rail (right edge) ───────── */
+.rail {
+  position: fixed;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+.railDot {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-direction: row-reverse;
+
+  &::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--neutral-alpha-strong);
+    transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
+  }
+  span {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-background, rgba(10, 14, 20, 0.8));
+    border: 1px solid var(--neutral-alpha-medium);
+    opacity: 0;
+    transform: translateX(8px);
+    transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none;
+  }
+  &:hover span,
+  &:focus-visible span {
+    opacity: 1;
+    transform: none;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--brand-solid-strong);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+}
+.railActive::before {
+  background: var(--brand-solid-strong);
+  transform: scale(1.7);
+  box-shadow: 0 0 14px var(--brand-solid-strong);
+}
+.railExit {
+  all: unset;
+  cursor: pointer;
+  margin-top: 6px;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--neutral-alpha-medium);
+  background: var(--surface-background, rgba(10, 14, 20, 0.8));
+  opacity: 0.75;
+  &:hover {
+    opacity: 1;
+  }
+}
+@media (max-width: 760px) {
+  .rail {
+    right: 6px;
+    gap: 9px;
+  }
+  .railDot span,
+  .railExit {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section[data-shown="false"],
+  .section[data-shown="true"] {
+    opacity: 1;
+    animation: none !important;
+  }
+  .section [data-fly] {
+    transition: none;
+    translate: none !important;
+  }
+}

@@ -93,3 +93,41 @@
 .glassBox {
   @include g.glass(24px);
 }
+
+/* client project: screenshot, live link and acknowledgement note */
+.clientShot {
+  display: block;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  border: 1px solid var(--neutral-alpha-medium);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s;
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 40px -18px var(--card-accent, #22d3ee);
+  }
+}
+.clientMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.siteChip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  color: var(--card-accent, #22d3ee);
+  border: 1px solid var(--card-accent, #22d3ee);
+  transition: background 0.25s, color 0.25s;
+  &:hover {
+    background: var(--card-accent, #22d3ee);
+    color: #04070a;
+  }
+}
+.ackNote {
+  font-size: 0.82rem;
+  font-style: italic;
+  opacity: 0.7;
+}

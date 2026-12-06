@@ -1,0 +1,240 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: #04070a;
+  color: #fff;
+  cursor: pointer;
+  overflow: hidden;
+  will-change: opacity, transform, filter;
+  user-select: none;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 55% at 50% 62%, rgba(34, 211, 238, 0.07), transparent 70%),
+    radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.7));
+  pointer-events: none;
+}
+
+.fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 68%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.6vh, 16px);
+  pointer-events: none;
+}
+
+.word {
+  display: flex;
+  font-family: var(--font-secondary), var(--font-primary), Georgia, serif;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 12.5vw, 8rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 40px rgba(255, 255, 255, 0.18);
+
+  span {
+    display: inline-block;
+    min-width: 0.55em;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(0.18em) scale(0.8);
+  }
+}
+
+.on {
+  opacity: 1 !important;
+  transform: none !important;
+  transition:
+    opacity 0.12s,
+    transform 0.18s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.scr {
+  color: #bff6ff;
+  text-shadow:
+    3px 0 0 rgba(255, 0, 90, 0.8),
+    -3px 0 0 rgba(0, 255, 255, 0.8);
+}
+.lock {
+  animation: lockPop 0.35s ease-out;
+}
+@keyframes lockPop {
+  0% {
+    transform: scale(1.25);
+    filter: brightness(2);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+
+/* PORTFOLIO glitches once when every letter has landed */
+.flick {
+  animation: flick 0.5s steps(1, end);
+}
+@keyframes flick {
+  0% {
+    transform: translateX(-8px);
+    text-shadow:
+      7px 0 0 rgba(255, 0, 90, 0.75),
+      -7px 0 0 rgba(0, 255, 255, 0.75);
+    clip-path: inset(10% 0 55% 0);
+  }
+  20% {
+    transform: translateX(10px) skewX(-8deg);
+    clip-path: inset(55% 0 5% 0);
+  }
+  40% {
+    transform: translateX(-4px);
+    clip-path: inset(0);
+    opacity: 0.5;
+  }
+  60% {
+    transform: translateX(3px);
+    text-shadow:
+      4px 0 0 rgba(255, 0, 90, 0.6),
+      -4px 0 0 rgba(0, 255, 255, 0.6);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    clip-path: inset(0);
+  }
+}
+.out {
+  animation: wordOut 0.7s steps(1, end) forwards;
+}
+@keyframes wordOut {
+  0% {
+    transform: translateX(10px);
+    text-shadow:
+      8px 0 0 rgba(255, 0, 90, 0.8),
+      -8px 0 0 rgba(0, 255, 255, 0.8);
+    clip-path: inset(15% 0 40% 0);
+  }
+  25% {
+    transform: translateX(-14px) skewX(10deg);
+    clip-path: inset(50% 0 10% 0);
+  }
+  50% {
+    transform: translateX(6px);
+    clip-path: inset(0);
+    opacity: 0.5;
+  }
+  75% {
+    transform: translateX(-10px) skewX(-6deg);
+    clip-path: inset(30% 0 30% 0);
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.sub {
+  margin: 0;
+  font-size: clamp(0.72rem, 1.9vw, 1rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+  opacity: 0;
+  transform: translateY(10px);
+  text-align: center;
+  padding: 0 16px;
+
+  b {
+    color: #22d3ee;
+    margin: 0 0.35em;
+  }
+}
+.subOn {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.subOut {
+  opacity: 0 !important;
+  transition: opacity 0.4s !important;
+}
+
+.hud {
+  position: absolute;
+  top: 22px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  opacity: 0;
+  pointer-events: none;
+}
+.hudOn {
+  opacity: 1;
+  transition: opacity 0.8s;
+}
+.hudName {
+  font-weight: 700;
+}
+.hudNav {
+  display: flex;
+  gap: 18px;
+  i {
+    font-style: normal;
+    color: rgba(255, 255, 255, 0.55);
+  }
+}
+@media (max-width: 640px) {
+  .hudNav {
+    display: none;
+  }
+}
+
+.skip {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 0.25s,
+    border-color 0.25s;
+
+  &:hover,
+  &:focus-visible {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.6);
+  }
+}
+
+@media (max-width: 520px) {
+  .sub {
+    letter-spacing: 0.1em;
+    font-size: 0.66rem;
+  }
+}

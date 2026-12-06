@@ -24,6 +24,7 @@ type Metadata = {
   youtube?: string;
   stack?: string[];
   highlights?: string[];
+  note?: string;
 };
 
 import { notFound } from 'next/navigation';
@@ -59,6 +60,7 @@ function readMDXFile(filePath: string) {
     youtube: data.youtube || "",
     stack: data.stack || [],
     highlights: data.highlights || [],
+    note: data.note || "",
   };
 
   return { metadata, content };

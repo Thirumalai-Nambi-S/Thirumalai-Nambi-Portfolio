@@ -10,6 +10,7 @@ import {
   THEME_PRESETS,
   useThemeCustomizer,
 } from "@/contexts/ThemeCustomizerContext";
+import { getPerfPref, setPerfPref, type PerfPref } from "@/components/PerformanceGuard";
 import styles from "./ThemeCustomizer.module.scss";
 
 const CURSOR_COLOR_PRESETS = [
@@ -20,6 +21,12 @@ const CURSOR_COLOR_PRESETS = [
   { hex: "#A78BFA", label: "Violet" },
   { hex: "#F5B14C", label: "Amber" },
   { hex: "#CFE8FF", label: "Ice" },
+];
+
+const PERF_OPTIONS: { value: PerfPref; label: string; hint: string }[] = [
+  { value: "auto", label: "Auto", hint: "adapts to device" },
+  { value: "lite", label: "Lite", hint: "smoothest" },
+  { value: "full", label: "Full", hint: "all effects" },
 ];
 
 const CURSOR_SHAPES: { value: CursorShape; label: string; icon: string }[] = [
@@ -53,6 +60,8 @@ export function ThemeCustomizerPanel() {
   const { settings, updateSettings, applyPreset, resetToDefaults, isOpen, closeCustomizer } = useThemeCustomizer();
   const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>("themes");
+  const [perf, setPerf] = useState<PerfPref>("auto");
+  useEffect(() => setPerf(getPerfPref()), []);
 
   useEffect(() => setMounted(true), []);
 
@@ -263,6 +272,26 @@ export function ThemeCustomizerPanel() {
                     <span className={styles.surfaceHint}>{mode.hint}</span>
                   </button>
                 ))}
+              </div>
+
+              <div className={styles.fieldGroup}>
+                <div className={styles.fieldTitle}>Performance</div>
+                <div className={styles.segRow}>
+                  {PERF_OPTIONS.map((o) => (
+                    <button
+                      key={o.value}
+                      type="button"
+                      className={[styles.seg, perf === o.value ? styles.segActive : ""].join(" ")}
+                      onClick={() => {
+                        setPerf(o.value);
+                        setPerfPref(o.value);
+                      }}
+                    >
+                      <span className={styles.segMain}>{o.label}</span>
+                      <span className={styles.segHint}>{o.hint}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           )}

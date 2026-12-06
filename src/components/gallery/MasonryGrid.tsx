@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useInView } from "@/once-ui/hooks/useInView";
@@ -78,10 +79,15 @@ const MasonryGrid = () => {
             style={{ ["--tile-delay" as any]: `${(index % 8) * 0.07}s` }}
             onClick={() => openImage(index)}
           >
-            <img
+            {/* PERF: thumbnails go through the Next image optimiser (resized + WebP/AVIF)
+                instead of downloading every full-size certificate for a ~300px tile. */}
+            <Image
               src={certificate.src}
               alt={`Certificate ${index + 1}`}
               className={styles.gridImage}
+              width={480}
+              height={360}
+              sizes="(max-width: 700px) 90vw, 320px"
               loading="lazy"
               decoding="async"
             />

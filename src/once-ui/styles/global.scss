@@ -116,7 +116,7 @@ body,
 [data-app-surface] {
     --surface-background: rgba(255, 255, 255, 0.04) !important;
     --surface-border: rgba(255, 255, 255, 0.11) !important;
-    --backdrop-filter: blur(24px) saturate(180%) !important;
+    --backdrop-filter: blur(16px) saturate(150%) !important;
 
     /* a touch more luminous secondary text so it stays crisp on frosted panes */
     --neutral-on-background-weak: rgba(214, 224, 235, 0.62) !important;
@@ -125,12 +125,17 @@ body,
 
 html[data-app-surface="transparent"] {
     --surface-background: rgba(255, 255, 255, 0.035) !important;
-    --backdrop-filter: blur(18px) saturate(160%) !important;
+    --backdrop-filter: blur(12px) saturate(140%) !important;
 }
 
 html[data-app-surface="opaque"] {
     --surface-background: rgba(14, 22, 30, 0.82) !important;
-    --backdrop-filter: blur(30px) saturate(180%) !important;
+    --backdrop-filter: blur(20px) saturate(150%) !important;
+}
+
+.surface-background .surface-background {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
 }
 
 .surface-background {
@@ -208,7 +213,7 @@ html[data-app-surface="opaque"] {
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: gradientFlow 6s ease-in-out infinite;
+    animation: gradientFlow 6s ease-in-out 3;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -254,4 +259,21 @@ a:not(.button) {
 
 ::-webkit-scrollbar-corner {
     background-color: var(--static-transparent);
+}
+
+/* ───────── Lite mode (auto-enabled on slow devices, or chosen in the theme panel) ─────────
+   Keeps the look, drops the expensive effects: frosted-glass blur, the moving
+   cursor glow and looping decorations (those are paused by <AnimationGovernor />). */
+html[data-perf="lite"] {
+    --surface-background: rgba(16, 24, 32, 0.78) !important;
+    --backdrop-filter: none !important;
+}
+html[data-perf="lite"] *,
+html[data-perf="lite"] *::before,
+html[data-perf="lite"] *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+html[data-perf="lite"] [data-fx="spotlight"] {
+    display: none !important;
 }

@@ -26,6 +26,9 @@ export function PointerGlow() {
     let active: HTMLElement[] = [];
     let raf = 0;
     let last: PointerEvent | null = null;
+    let lastT = 0;
+    let lastX = -1;
+    let lastY = -1;
 
     const clear = (els: HTMLElement[]) =>
       els.forEach((el) => {
@@ -33,9 +36,18 @@ export function PointerGlow() {
         el.style.removeProperty("--py");
       });
 
-    const frame = () => {
+    const frame = (now: number) => {
       raf = 0;
       if (!last) return;
+      // PERF: every write repaints a frosted panel — cap at ~30fps and skip tiny moves.
+      if (now - lastT < 32) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      if (Math.abs(last.clientX - lastX) < 3 && Math.abs(last.clientY - lastY) < 3) return;
+      lastT = now;
+      lastX = last.clientX;
+      lastY = last.clientY;
       const found: HTMLElement[] = [];
       let el = last.target as Element | null;
       for (let i = 0; el && i < 10; i += 1, el = el.parentElement) {
@@ -51,12 +63,14 @@ export function PointerGlow() {
     };
 
     const onMove = (e: PointerEvent) => {
+      if (document.documentElement.getAttribute("data-perf") === "lite") return;
       last = e;
       if (!raf) raf = requestAnimationFrame(frame);
     };
     const onLeave = () => {
       clear(active);
       active = [];
+      lastX = lastY = -1;
     };
 
     document.addEventListener("pointermove", onMove, { passive: true });

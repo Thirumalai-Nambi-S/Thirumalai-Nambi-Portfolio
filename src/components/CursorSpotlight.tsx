@@ -81,6 +81,7 @@ export default function CursorSpotlight() {
       // otherwise a single false "leave" (e.g. crossing an iframe)
       // leaves the glow hidden forever.
       show();
+      wake();
     }
 
     // Real "left the browser viewport" detection. A plain `mouseleave`
@@ -99,6 +100,7 @@ export default function CursorSpotlight() {
     }
 
     function tick() {
+      rafId = 0;
       if (!running) return;
 
       // Eases toward the pointer rather than snapping — that easing is
@@ -106,9 +108,17 @@ export default function CursorSpotlight() {
       outerX += (targetX - outerX) * 0.06;
       outerY += (targetY - outerY) * 0.06;
 
-      outer!.style.transform = `translate3d(${outerX}px, ${outerY}px, 0)`;
+      outer!.style.transform = `translate3d(${outerX.toFixed(1)}px, ${outerY.toFixed(1)}px, 0)`;
 
-      rafId = requestAnimationFrame(tick);
+      // PERF: once the glow has caught up with the pointer, stop the loop.
+      // It is restarted by the next pointer move, so an idle page does no work.
+      if (Math.abs(targetX - outerX) > 0.4 || Math.abs(targetY - outerY) > 0.4) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function wake() {
+      if (!rafId && running) rafId = requestAnimationFrame(tick);
     }
 
     function handleVisibility() {
@@ -117,7 +127,7 @@ export default function CursorSpotlight() {
         cancelAnimationFrame(rafId);
       } else if (!running) {
         running = true;
-        rafId = requestAnimationFrame(tick);
+        wake();
       }
     }
 
@@ -125,7 +135,7 @@ export default function CursorSpotlight() {
     window.addEventListener("mouseout", handleWindowMouseOut);
     window.addEventListener("pointerleave", handlePointerLeaveWindow);
     document.addEventListener("visibilitychange", handleVisibility);
-    rafId = requestAnimationFrame(tick);
+    wake();
 
     return () => {
       running = false;
@@ -138,7 +148,7 @@ export default function CursorSpotlight() {
   }, []);
 
   return (
-    <div className={styles.wrapper} aria-hidden="true">
+    <div className={styles.wrapper} aria-hidden="true" data-fx="spotlight">
       <div ref={outerRef} className={styles.glowOuter} />
     </div>
   );

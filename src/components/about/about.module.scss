@@ -440,7 +440,7 @@ a.navLinkActive {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  animation: gradientShift 8s ease-in-out infinite alternate;
+  animation: gradientShift 8s ease-in-out 2 alternate;
 }
 @keyframes gradientShift {
   from {

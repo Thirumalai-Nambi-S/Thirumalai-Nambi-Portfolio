@@ -134,7 +134,7 @@
 
 /* Liquid Glass */
 .card {
-  @include g.glass(22px);
+  @include g.glass-soft(22px);
 
   &:hover {
     @include g.glass-hover(color-mix(in srgb, var(--brand-solid-strong) 50%, transparent));

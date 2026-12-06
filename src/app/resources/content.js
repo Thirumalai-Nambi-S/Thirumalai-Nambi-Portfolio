@@ -403,8 +403,19 @@ const work = {
   description: `Internship roles and freelance collaborations by ${person.name}`,
   // Freelance engagements — add entries here as they come in.
   // Each item: { title, client, timeframe, description, link }
-  /** @type {{ title: string; client?: string; timeframe?: string; description?: string; link?: string }[]} */
-  freelance: [],
+  /** @type {{ title: string; client?: string; timeframe?: string; description?: string; link?: string; image?: string; note?: string }[]} */
+  freelance: [
+    {
+      title: "RavSan — Fashion E-commerce Storefront",
+      client: "RavSan (client project)",
+      timeframe: "2026",
+      description:
+        "Full-stack build of a fashion e-commerce store for men, women, accessories and shoes — an async FastAPI + SQLAlchemy backend on Render, Neon Postgres for data, and a Vercel-hosted storefront, with a separate staging environment for safe releases.",
+      link: "https://ravsan.store",
+      image: "/images/projects/ravsan-storefront.jpg",
+      note: "Shown with the client's acknowledgement.",
+    },
+  ],
 };
 
 const project = {

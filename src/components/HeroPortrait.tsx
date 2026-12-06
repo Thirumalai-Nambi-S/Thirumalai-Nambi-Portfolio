@@ -54,7 +54,7 @@ export function HeroPortrait({ defaultSrc, hoverSrc, alt }: HeroPortraitProps) {
           alt={`${alt} — illustrated`}
           fill
           sizes="440px"
-          priority
+          loading="eager"
           style={{ objectFit: "contain" }}
         />
       </div>

@@ -6,17 +6,11 @@
 @keyframes pageEnter {
   0% {
     opacity: 0;
-    filter: blur(6px);
-    transform: translateY(16px) scale(0.99);
-  }
-  40% {
-    opacity: 1;
-    filter: blur(0);
+    transform: translateY(16px);
   }
   100% {
     opacity: 1;
-    filter: blur(0);
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -30,15 +24,13 @@
 @keyframes titleIn {
   from {
     opacity: 0;
-    filter: blur(10px);
+    filter: blur(6px);
     transform: translateY(12px);
-    letter-spacing: 0.03em;
   }
   to {
     opacity: 1;
     filter: blur(0);
     transform: none;
-    letter-spacing: inherit;
   }
 }
 .pageTransition :global(h1:not([aria-label])) {
@@ -48,4 +40,12 @@
   .pageTransition :global(h1:not([aria-label])) {
     animation: none;
   }
+}
+
+/* tab pages: the page-specific entrance takes over from the generic fade */
+.pageNoAnim {
+  width: 100%;
+}
+.pageNoAnim :global(h1:not([aria-label])) {
+  animation: titleIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s backwards;
 }
