@@ -1,8 +1,7 @@
 "use client";
 import Image from "next/image";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useInView } from "@/once-ui/hooks/useInView";
 import styles from "./Gallery.module.scss";
 
 const certificates = [
@@ -29,10 +28,46 @@ const certificates = [
   { src: "/images/gallery/image-24.jpg", description: "Recognition for continued exploration across data, AI, and digital tools." },
 ];
 
+/** Where certificate #i starts its flight from. The golden angle spreads the cards over
+ *  every direction (top, bottom, sides, corners); the distance puts them fully off-screen. */
+const flightFor = (i: number): React.CSSProperties => {
+  const a = ((i * 137.508 + 25) * Math.PI) / 180;
+  const sign = i % 2 === 0 ? 1 : -1;
+  return {
+    ["--fx" as any]: `${Math.round(Math.cos(a) * 64)}vw`,
+    ["--fy" as any]: `${Math.round(Math.sin(a) * 62)}vh`,
+    ["--fr" as any]: `${sign * (16 + ((i * 7) % 26))}deg`,
+    ["--d" as any]: `${Math.min(i * 80, 1600)}ms`,
+  };
+};
+
 const MasonryGrid = () => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
-  const { ref: gridRef, inView: gridInView } = useInView<HTMLDivElement>({ threshold: 0.05 });
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [gridInView, setGridInView] = useState(false);
+
+  // The certificates assemble when the grid scrolls into view, and again the next time you come
+  // back to it (it resets only once the whole grid has left the screen).
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setGridInView(true);
+      return;
+    }
+    const enter = new IntersectionObserver(([e]) => e.isIntersecting && setGridInView(true), {
+      threshold: 0.01,
+      rootMargin: "0px 0px -8% 0px",
+    });
+    const leave = new IntersectionObserver(([e]) => !e.isIntersecting && setGridInView(false), { threshold: 0 });
+    enter.observe(el);
+    leave.observe(el);
+    return () => {
+      enter.disconnect();
+      leave.disconnect();
+    };
+  }, []);
 
   const openImage = (index: number) => setSelectedIndex(index);
   const closeImage = () => setSelectedIndex(null);
@@ -50,9 +85,11 @@ const MasonryGrid = () => {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = selectedCertificate ? "hidden" : "";
+    if (!selectedCertificate) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = prev;
     };
   }, [selectedCertificate]);
 
@@ -76,7 +113,7 @@ const MasonryGrid = () => {
           <div
             key={certificate.src}
             className={styles.imageContainer}
-            style={{ ["--tile-delay" as any]: `${(index % 8) * 0.07}s` }}
+            style={flightFor(index)}
             onClick={() => openImage(index)}
           >
             {/* PERF: thumbnails go through the Next image optimiser (resized + WebP/AVIF)

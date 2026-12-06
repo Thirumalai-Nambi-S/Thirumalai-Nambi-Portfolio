@@ -1113,10 +1113,12 @@ a.repoSkillCard {
 .profileCard,
 .navCard {
   @include g.glass(26px);
+  @include g.no-blur;
 }
 
 .section {
   @include g.glass(28px);
+  @include g.no-blur;
 
   &:hover {
     @include g.glass-hover(color-mix(in srgb, var(--accent) 55%, transparent));

@@ -108,6 +108,7 @@ export default async function RootLayout({
     <Flex
       as="html"
       lang="en"
+      data-scroll-behavior="smooth"
       background="page"
       suppressHydrationWarning
       data-neutral={style.neutral}

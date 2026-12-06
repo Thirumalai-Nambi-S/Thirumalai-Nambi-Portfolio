@@ -19,9 +19,9 @@ export function PageEntrance({ children }: { children: React.ReactNode }) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !variant) return;
-    tagBlocks(el);
+    tagBlocks(el, variant);
     // content mounted lazily (e.g. the project grid) gets tagged a moment later
-    const late = setTimeout(() => tagBlocks(el), 600);
+    const late = setTimeout(() => tagBlocks(el, variant), 600);
     // let the hidden start-state paint once, then play the entrance
     let r2 = 0;
     const r1 = requestAnimationFrame(() => {

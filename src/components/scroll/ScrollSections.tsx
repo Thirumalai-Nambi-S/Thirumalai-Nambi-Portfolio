@@ -26,7 +26,7 @@ function Section({ item }: { item: ScrollSectionItem }) {
     const body = bodyRef.current;
     if (!body) return;
     const tag = () => {
-      tagBlocks(body);
+      tagBlocks(body, variant);
     };
     tag();
     // content such as the project grid mounts a little later — re-tag once

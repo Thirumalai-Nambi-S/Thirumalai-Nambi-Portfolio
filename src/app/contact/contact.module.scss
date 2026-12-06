@@ -123,6 +123,7 @@
 .stage,
 .reach {
   @include g.glass(32px);
+  @include g.no-blur;
   position: relative;
   overflow: hidden;
   isolation: isolate;

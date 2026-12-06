@@ -21,19 +21,39 @@
   background: transparent;
   cursor: pointer;
 
-  /* --- reveal state (hidden by default) --- */
+  position: relative;
+
+  /* --- before the grid is revealed: parked off-screen, invisible --- */
   opacity: 0;
-  transform: translateY(40px) scale(0.93);
+  translate: var(--fx, 0) var(--fy, 0);
+  rotate: var(--fr, 0deg);
+  scale: 0.55;
   transition:
-    opacity 1.0s cubic-bezier(0.22, 1, 0.36, 1) var(--tile-delay, 0s),
-    transform 1.0s cubic-bezier(0.22, 1, 0.36, 1) var(--tile-delay, 0s),
+    transform 0.35s ease,
     border-color 0.3s ease,
     box-shadow 0.3s ease;
 
-  /* --- visible state toggled by .masonryGridRevealed on parent --- */
+  /* light sweep that glides over a certificate right after it lands */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.2) 50%, transparent 62%);
+    translate: -130% 0;
+  }
+
+  /* --- revealed: every certificate flies in from its own direction and settles, one by one --- */
   .masonryGridRevealed & {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    translate: none;
+    rotate: none;
+    scale: none;
+    animation: assemble 1.3s cubic-bezier(0.22, 0.9, 0.3, 1) var(--d, 0ms) backwards;
+
+    &::after {
+      animation: sweep 0.95s ease-out calc(var(--d, 0ms) + 1000ms) backwards;
+    }
   }
 
   &:hover {
@@ -44,19 +64,63 @@
 }
 
 .masonryGridRevealed {
-  /* parent marker — no extra styles needed */
+  /* parent marker — the cards above react to it */
+}
+
+@keyframes assemble {
+  0% {
+    opacity: 0;
+    translate: var(--fx) var(--fy);
+    rotate: var(--fr);
+    scale: 0.55;
+  }
+  16% {
+    opacity: 1;
+  }
+  70% {
+    translate: 0 0;
+    rotate: calc(var(--fr) * -0.07);
+    scale: 1.05;
+  }
+  86% {
+    rotate: calc(var(--fr) * 0.025);
+    scale: 0.985;
+    border-color: var(--brand-alpha-strong);
+  }
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+@keyframes sweep {
+  from {
+    translate: -130% 0;
+  }
+  to {
+    translate: 130% 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .imageContainer {
+  .imageContainer,
+  .masonryGridRevealed .imageContainer {
     opacity: 1;
-    transform: none;
+    translate: none;
+    rotate: none;
+    scale: none;
+    animation: none;
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
+
+    &::after {
+      display: none;
+    }
   }
 }
 
 .gridImage {
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: 6px;
@@ -268,11 +332,4 @@
       font-size: var(--font-size-heading-s);
     }
   }
-}
-
-
-/* Liquid Glass */
-.imageContainer {
-  @include g.glass-soft(20px);
-  padding: 10px;
 }

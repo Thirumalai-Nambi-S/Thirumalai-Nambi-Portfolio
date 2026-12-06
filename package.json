@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "netlify": "netlify dev"
+    "netlify": "netlify dev",
+    "preview": "next build && next start"
   },
   "dependencies": {
     "@floating-ui/react-dom": "^2.1.1",

@@ -350,6 +350,7 @@
 
   li {
     @include g.glass(20px);
+    @include g.no-blur; /* PERF: 3 wide cards sitting under the animated portrait glow */
     @include g.glass-glint;
     margin: 0;
     padding: 18px 20px;

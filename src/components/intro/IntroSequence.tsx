@@ -23,8 +23,9 @@ const SCRAMBLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&@?*";
 // timeline (ms)
 const HOP_START = 1250;
 const HOP = 165;
-const EXIT_AT = 5600;
+const EXIT_AT = 6400;
 const EXIT_LEN = 750;
+const NAME_MS = 1100;
 
 type P = { sx: number; sy: number; tx: number; ty: number; d: number; a: number; s: number; sw: number; ox: number; oy: number };
 
@@ -37,6 +38,7 @@ export const IntroSequence: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wordRef = useRef<HTMLDivElement>(null);
   const subRef = useRef<HTMLParagraphElement>(null);
+  const nameRef = useRef<HTMLDivElement>(null);
   const hudRef = useRef<HTMLDivElement>(null);
   const skipRef = useRef<() => void>(() => {});
 
@@ -45,6 +47,7 @@ export const IntroSequence: React.FC = () => {
     const canvas = canvasRef.current!;
     const wordEl = wordRef.current!;
     const sub = subRef.current!;
+    const nameEl = nameRef.current!;
     const hud = hudRef.current!;
     const letters = Array.from(wordEl.children) as HTMLSpanElement[];
     const html = document.documentElement;
@@ -58,6 +61,8 @@ export const IntroSequence: React.FC = () => {
     });
     wordEl.className = styles.word;
     sub.className = styles.sub;
+    nameEl.className = styles.name;
+    nameEl.textContent = NAME;
     hud.className = styles.hud;
     root.style.cssText = "";
 
@@ -107,6 +112,8 @@ export const IntroSequence: React.FC = () => {
     let orbY = 0;
     let particles: P[] = [];
     let portraitReady = false;
+    let photo: HTMLCanvasElement | null = null;
+    let pRect = { x: 0, y: 0, w: 0, h: 0 };
     let burstX = 0, burstY = 0;
     let shift = 0; // lets Skip jump forward in time
     const locked: boolean[] = letters.map(() => false);
@@ -207,6 +214,20 @@ export const IntroSequence: React.FC = () => {
       }
       particles = out;
       portraitReady = true;
+
+      // faint real photo under the dust (rendered once: grayscale, slightly contrasty)
+      pRect = { x: left, y: top, w: pw, h: ph };
+      const pc = document.createElement("canvas");
+      pc.width = Math.max(2, Math.round(pw));
+      pc.height = Math.max(2, Math.round(ph));
+      const pctx = pc.getContext("2d");
+      if (pctx) {
+        try {
+          pctx.filter = "grayscale(1) contrast(1.2) brightness(1.15)";
+        } catch {}
+        pctx.drawImage(img, 0, 0, pc.width, pc.height);
+        photo = pc;
+      }
     }
 
     // ── letter decoding ──────────────────────────────────────────────
@@ -231,6 +252,8 @@ export const IntroSequence: React.FC = () => {
     // ── main loop ────────────────────────────────────────────────────
     const t0 = performance.now();
     let hudShown = false, subShown = false, wordFlick = false, wordOut = false;
+    let nameDone = false;
+    let lastNameTick = 0;
 
     const frame = (now: number) => {
       if (finished) return;
@@ -265,6 +288,26 @@ export const IntroSequence: React.FC = () => {
         if (scrambleAt[i] < 0 && t >= hopT(i) + HOP) scrambleAt[i] = t;
         setLetter(i, t);
       });
+
+      // your name decodes in under the word, left to right
+      const nameStart = hopT(WORD.length - 1) + HOP + 150;
+      if (t >= nameStart && !nameDone) {
+        nameEl.classList.add(styles.nameOn);
+        if (now - lastNameTick > 45 || t - nameStart > NAME_MS) {
+          lastNameTick = now;
+          const k = ((t - nameStart) / NAME_MS) * NAME.length;
+          if (k >= NAME.length) {
+            nameEl.textContent = NAME;
+            nameDone = true;
+          } else {
+            let out = "";
+            for (let i = 0; i < NAME.length; i++) {
+              out += i < k || NAME[i] === " " ? NAME[i] : SCRAMBLE[(Math.random() * SCRAMBLE.length) | 0];
+            }
+            nameEl.textContent = out;
+          }
+        }
+      }
 
       // 1 · orb with "!"
       const orbIn = ease(clamp(t / 600));
@@ -337,6 +380,12 @@ export const IntroSequence: React.FC = () => {
       // 3 · particle portrait
       const dustStart = lastLand + 60;
       const exitQ = clamp((t - EXIT_AT) / EXIT_LEN);
+      if (portraitReady && photo && t > dustStart + 1500) {
+        const pa = clamp((t - dustStart - 1500) / 900) * 0.42 * (1 - exitQ);
+        ctx.globalAlpha = pa;
+        ctx.drawImage(photo, pRect.x, pRect.y, pRect.w, pRect.h);
+        ctx.globalAlpha = 1;
+      }
       if (portraitReady && t > dustStart) {
         const buckets: number[][] = [[], [], [], []];
         const dur = 1700;
@@ -380,6 +429,7 @@ export const IntroSequence: React.FC = () => {
           wordOut = true;
           wordEl.classList.add(styles.out);
           sub.classList.add(styles.subOut);
+          nameEl.classList.add(styles.subOut);
         }
         root.style.opacity = String(1 - easeInOut(exitQ));
         root.style.transform = `scale(${1 + exitQ * 0.12})`;
@@ -407,6 +457,8 @@ export const IntroSequence: React.FC = () => {
       const t = performance.now() - t0 + shift;
       if (t < EXIT_AT) shift += EXIT_AT - t;
       // make sure every letter reads PORTFOLIO right away
+      nameEl.textContent = NAME;
+      nameEl.classList.add(styles.nameOn);
       letters.forEach((el, i) => {
         locked[i] = true;
         scrambleAt[i] = 0;
@@ -452,6 +504,9 @@ export const IntroSequence: React.FC = () => {
               {c}
             </span>
           ))}
+        </div>
+        <div ref={nameRef} className={styles.name} aria-label="Thirumalai Nambi S">
+          {NAME}
         </div>
         <p ref={subRef} className={styles.sub}>
           AI/ML Engineer <b>·</b> Data Scientist <b>·</b> Full-Stack Developer

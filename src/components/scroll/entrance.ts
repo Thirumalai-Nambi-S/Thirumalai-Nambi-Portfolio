@@ -13,7 +13,8 @@ export function pickBlocks(root: HTMLElement): HTMLElement[] {
 }
 
 /** Mark each block so it flies in from the left / right edge of the window. */
-export function tagBlocks(root: HTMLElement) {
+export function tagBlocks(root: HTMLElement, variant?: string) {
+  if (variant === "fade") return; // its content has its own entrance
   pickBlocks(root).forEach((el, i) => {
     el.setAttribute("data-fly", i % 2 === 0 ? "l" : "r");
     el.style.setProperty("--fly-i", String(Math.min(i, 8)));
@@ -25,6 +26,6 @@ export const TAB_VARIANTS: Record<string, string> = {
   about: "slideLeft",
   project: "slideRight",
   work: "zoom",
-  gallery: "glitch",
+  gallery: "fade", // plain fade — the certificates animate themselves (see MasonryGrid)
   contact: "rise",
 };

@@ -12,6 +12,7 @@
 
 .card {
   @include g.glass(32px);
+  @include g.no-blur;
   position: relative;
   width: 100%;
   min-height: 460px;

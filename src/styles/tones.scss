@@ -18,7 +18,9 @@ html {
   --tone-b: #2a79ad;
   --tone-c: #0c3446;
   --spot-rgb: 47, 167, 184;
-  transition: --tone-a 1.1s ease, --tone-b 1.1s ease, --tone-c 1.1s ease;
+  /* PERF: the tone used to cross-fade by animating these three variables on <html> for
+     1.1s after every navigation, re-styling and repainting the ENTIRE page every frame
+     of the page switch. It now changes instantly (the page entrance animation covers it). */
 }
 
 html[data-tone="cyan"] {

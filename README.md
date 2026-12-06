@@ -98,3 +98,11 @@ What was slowing the site, and what changed:
 - **Heavy transitions**: removed full-page/section `filter: blur`, an animated `letter-spacing`, and the always-on blur on the portrait glow; the name shimmer now plays twice then rests.
 - **Images**: gallery thumbnails go through the Next image optimiser; static media gets cache headers.
 - **Lite mode** (`PerformanceGuard`): if the device can't hold ~30fps after the intro, the site switches itself to Lite (no glass blur, no cursor glow, loops frozen). Force it from the theme panel → Glass → Performance (Auto / Lite / Full), or set `localStorage["portfolio-perf"]` to `"lite"` / `"full"`.
+
+**Round 2 (switching / scrolling):** removed the 1.1s whole-page colour cross-fade that ran on every tab switch (the tone now changes instantly, and in full-scroll view only once scrolling settles); large content cards (About, Work, Contact, newsletter, stat cards) no longer use a live backdrop blur; dropped the full-width blur under the header. The Gallery cards are back to the original bordered style.
+
+> Tip: judge smoothness with `npm run preview` (production build). `npm run dev` is always slower — it compiles each page the first time you open it and runs React's extra development checks.
+
+**Achievements tab:** the glitch entrance is gone. Each certificate now flies in from its own direction, tilts, overshoots slightly and settles with a light sweep, one after another (`MasonryGrid.tsx` + `Gallery.module.scss`, keyframes `assemble` / `sweep`). It replays when you scroll back to the grid.
+
+> If you ever see "The final argument passed to useEffect changed size between renders" in `npm run dev`, it is a Fast Refresh leftover from files being replaced while the dev server was running. Stop the server, delete the `.next` folder and start it again.

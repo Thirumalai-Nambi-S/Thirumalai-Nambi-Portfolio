@@ -146,6 +146,30 @@
   }
 }
 
+.name {
+  margin: 0;
+  font-family: var(--font-secondary), var(--font-primary), Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(0.95rem, 3.2vw, 2rem);
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 0 24px rgba(34, 211, 238, 0.35);
+  opacity: 0;
+  min-height: 1.2em;
+}
+.nameOn {
+  opacity: 1;
+  transition: opacity 0.4s;
+}
+@media (max-width: 520px) {
+  .name {
+    letter-spacing: 0.16em;
+    text-indent: 0.16em;
+  }
+}
+
 .sub {
   margin: 0;
   font-size: clamp(0.72rem, 1.9vw, 1rem);

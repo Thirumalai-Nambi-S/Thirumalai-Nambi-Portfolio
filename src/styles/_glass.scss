@@ -7,6 +7,14 @@
 //  blur, so layers never stack their backdrop filters).
 // ─────────────────────────────────────────────────────────────
 
+// PERF: big panels (hundreds of thousands of px²) don't need a live backdrop blur —
+// on the smooth dark page background it is invisible, but the browser pays for the
+// whole area on every scroll/animation frame. Use on large content cards.
+@mixin no-blur {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 @mixin glass($radius: 24px) {
   --lg: 1; // marks this element as a glass surface (picked up by <PointerGlow />)
   border-radius: $radius;

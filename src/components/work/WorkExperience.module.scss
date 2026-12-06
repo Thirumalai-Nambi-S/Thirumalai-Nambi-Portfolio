@@ -78,6 +78,7 @@
 /* Liquid Glass */
 .accentCard {
   @include g.glass(var(--radius-l, 24px));
+  @include g.no-blur;
   border-left: 3px solid color-mix(in srgb, var(--card-accent) 75%, transparent);
   background-color: transparent !important;
 
@@ -92,6 +93,7 @@
 
 .glassBox {
   @include g.glass(24px);
+  @include g.no-blur;
 }
 
 /* client project: screenshot, live link and acknowledgement note */
